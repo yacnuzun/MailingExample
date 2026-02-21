@@ -1,4 +1,5 @@
 ﻿using Business.Abstract;
+using Core.Utilities.BackgroundService;
 using Core.Utilities.Chaching.Redis.Abstract;
 using Core.Utilities.MailService;
 using Core.Utilities.RabitMQ;
@@ -19,18 +20,24 @@ namespace Business.Concrete
         IOrderDal _orderDal;
         IProductDal _productDal;
         IOrderDetailDal _detailDal;
+        private readonly IBackgroundJobService _backgroundJobService;
 
-        public OrderManager(IOrderDal orderDal, IProductDal productDal, IOrderDetailDal detailDal)
+        public OrderManager(IOrderDal orderDal, IProductDal productDal, IOrderDetailDal detailDal, IBackgroundJobService backgroundJobService)
         {
             _orderDal = orderDal;
             _productDal = productDal;
             _detailDal = detailDal;
+            _backgroundJobService = backgroundJobService;
         }
 
         public IApiResponse<CreateOrderRequestDto> CreateOrder(CreateOrderRequestDto createOrder)
         {
             var result=ConverttoOrderDetail(createOrder);
-            OrderDetailAdd(result);
+            var response = OrderDetailAdd(result);
+            foreach (var item in response.Result)
+            {
+                _backgroundJobService.EnqueueSendOrderMail(item);
+            }
             var emailMessage=ConvertMail(createOrder);
             SendMail(emailMessage);
             return new ApiResponse<CreateOrderRequestDto>(Statuses.Success, "", 0,createOrder);
@@ -45,23 +52,25 @@ namespace Business.Concrete
             return email;
         }
 
-        private Order OrderAdd(Order order)
+        private async Task<Order> OrderAdd(Order order)
         {
-            var result=_orderDal.Add(order);
-            if (result == true)
+            var result = await _orderDal.Add(order);
+            if (result>=0)
             {
                 return order;
             }
             else
                 return null;
         }
-        private void OrderDetailAdd(List<OrderDetail> orderDetailList)
+        private async Task<List<int>> OrderDetailAdd(List<OrderDetail> orderDetailList)
         {
+            List<int> ints = new List<int>();
             foreach (var orderDetails in orderDetailList)
             {
-                _detailDal.Add(orderDetails);
+                var result = await _detailDal.Add(orderDetails);
+                ints.Add(result);
             }
-            
+            return ints;
         }
         private void SendMail(EmailMessage email)
         {            

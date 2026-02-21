@@ -54,7 +54,7 @@ namespace Core.Utilities.Chaching.Redis.Concrete
         {
             var cacheOptions = new DistributedCacheEntryOptions
             {
-                AbsoluteExpiration = DateTime.Now.AddMinutes(90)
+                AbsoluteExpiration = DateTime.UtcNow.AddMinutes(90)
             };
 
             using (var redisCache = new RedisCache(RedisCacheOptions))

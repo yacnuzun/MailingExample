@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 
 namespace DataAccess.Concrete
 {
-    public class EfOrderDetailDal:EfEntityRepositoryBase<MyContext,OrderDetail>,IOrderDetailDal
+    public class EfOrderDetailDal : EfEntityRepositoryBase<MyContext, OrderDetail>, IOrderDetailDal
     {
+        public EfOrderDetailDal(MyContext tcontext) : base(tcontext)
+        {
+        }
     }
 }

@@ -3,6 +3,7 @@ using DataAccess.Abstarct;
 using DataAccess.Context;
 using Entities.Concrete;
 using Entities.Dto_s;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,12 +15,15 @@ namespace DataAccess.Concrete
 {
     public class EfProductDal:EfEntityRepositoryBase<MyContext,Product>,IProductDal
     {
+        private MyContext myContext;
+        public EfProductDal(MyContext tcontext, MyContext myContext) : base(tcontext)
+        {
+            this.myContext = myContext;
+        }
 
         public List<ProductDto> GetProducts(Expression<Func<ProductDto, bool>> filter = null)
         {
-            using (MyContext context = new MyContext())
-            {
-                var result = from p in context.Products
+                var result = from p in myContext.Products
 
                              select new ProductDto
                              {
@@ -30,7 +34,6 @@ namespace DataAccess.Concrete
                                  UnitPrice = p.UnitPrice,
                              };
                 return filter == null ? result.ToList() : result.Where(filter).ToList();
-            }
         }
     }
 }

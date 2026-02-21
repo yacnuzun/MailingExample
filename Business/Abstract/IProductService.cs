@@ -15,7 +15,7 @@ namespace Business.Abstract
         IApiResponse<Product> GetById(int id);
         IApiResponse<List<ProductDto>> GetProducts(string? category);
 
-        IApiResponse<Product> Add(Product product);
+        Task<IApiResponse<Product>> Add(Product product);
         IApiResponse<Product> Update(Product product);
         IApiResponse<Product> Delete(Product product);
     }

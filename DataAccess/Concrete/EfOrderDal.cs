@@ -8,6 +8,10 @@ namespace DataAccess.Concrete
 {
     public class EfOrderDal : EfEntityRepositoryBase<MyContext, Order>, IOrderDal
     {
+        public EfOrderDal(MyContext tcontext) : base(tcontext)
+        {
+        }
+
         public void CreateOrder(CreateOrderRequestDto createOrder)
         {
             for (int i = 0; i < createOrder.ProductDetail.Count; i++)

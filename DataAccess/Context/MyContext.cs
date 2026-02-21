@@ -1,5 +1,6 @@
 ﻿using Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,16 +11,21 @@ namespace DataAccess.Context
 {
     public class MyContext : DbContext
     {
-        string connectionString = "server=localhost;user=root;password=1234;database=ef";
 
-        
-        MySqlServerVersion serverVersion = new MySqlServerVersion(new Version(8, 0, 29));
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public MyContext(DbContextOptions<MyContext> options) : base(options)
         {
-            optionsBuilder.UseMySql(connectionString,serverVersion);
         }
+
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderDetail> OrderDetails { get; set; }
         public DbSet<Product> Products { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Fluent API konfigürasyonları burada
+        }
     }
+
 }

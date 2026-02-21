@@ -11,30 +11,28 @@ namespace Core.DataAccess.EntityFramework
 {
     public class EfEntityRepositoryBase<Tcontext, TEntity> : IEntityRepository<TEntity>
         where TEntity : class, IEntity, new()
-        where Tcontext : DbContext, new()
+        where Tcontext : DbContext
     {
-        public bool Add(TEntity entity)
+        protected readonly Tcontext _context;
+        public EfEntityRepositoryBase(Tcontext tcontext)
         {
-            using (Tcontext context = new Tcontext())
-            {
-                var entityAdded = context.Entry(entity);
+                _context = tcontext;
+        }
+        public Task<int> Add(TEntity entity)
+        {
+                var entityAdded = _context.Entry(entity);
                 entityAdded.State = EntityState.Added;
-                context.SaveChanges();
-                return true;
-            }
+                return _context.SaveChangesAsync();
         }
 
         public bool Delete(TEntity entity)
         {
             try
             {
-                using (Tcontext context = new Tcontext())
-                {
-                    var entityAdded = context.Entry(entity);
+                    var entityAdded = _context.Entry(entity);
                     entityAdded.State = EntityState.Deleted;
-                    context.SaveChanges();
+                    _context.SaveChanges();
                     return true;
-                }
             }
             catch (Exception)
             {
@@ -46,30 +44,21 @@ namespace Core.DataAccess.EntityFramework
 
         public TEntity Get(Expression<Func<TEntity, bool>> filter)
         {
-            using (Tcontext context = new Tcontext())
-            {
-                return context.Set<TEntity>().SingleOrDefault(filter);
-            }
+                return _context.Set<TEntity>().SingleOrDefault(filter);
         }
 
         public List<TEntity> GetAll(Expression<Func<TEntity, bool>> filter = null)
         {
-            using (Tcontext context = new Tcontext())
-            {
-                return filter == null ? context.Set<TEntity>().ToList() : context.Set<TEntity>().Where(filter).ToList();
-            }
+                return filter == null ? _context.Set<TEntity>().ToList() : _context.Set<TEntity>().Where(filter).ToList();
         }
 
         public bool Update(TEntity entity)
         {
 
-            using (Tcontext context = new Tcontext())
-            {
-                var entityAdded = context.Entry(entity);
+                var entityAdded = _context.Entry(entity);
                 entityAdded.State = EntityState.Modified;
-                context.SaveChanges();
+                _context.SaveChanges();
                 return true;
-            }
 
         }
     }

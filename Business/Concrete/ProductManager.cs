@@ -24,9 +24,14 @@ namespace Business.Concrete
             _cacheManager = cacheManager;
         }
 
-        public IApiResponse<Product> Add(Product product)
+        public async Task<IApiResponse<Product>> Add(Product product)
         {
-            throw new NotImplementedException();
+            var result = await _productDal.Add(product);
+            if (result > 0)
+            {
+                return new ApiResponse<Product>(Statuses.Success, "Ekleme işlemi başarılı",0, product);
+            }
+            return new ApiResponse<Product>(Statuses.Failed,"Ekleme İşlemi Sırasında Hata",1,null);
         }
 
         public IApiResponse<Product> Delete(Product product)
@@ -93,4 +98,5 @@ namespace Business.Concrete
             }
         }
     }
+
 }
